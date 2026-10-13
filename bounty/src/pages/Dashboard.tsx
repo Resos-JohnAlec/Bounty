@@ -5,6 +5,8 @@ import type { Account } from '../types/account'
 
 import AccountForm from '../components/AccountForm'
 import EditAccountForm from '../components/EditAccountForm'
+import CategoryForm from '../components/CategoryForm'
+import type { Category } from '../types/category'
 
 function Dashboard() {
   const navigate = useNavigate()
@@ -12,6 +14,8 @@ function Dashboard() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [editingAccountId, setEditingAccountId] = useState<string | null>(null)
+  const [categories, setCategories] = useState<Category[]>([])
+  const [categoriesLoading, setCategoriesLoading] = useState(true)
 
   function refreshAccounts() {
     setLoading(true)
@@ -95,6 +99,32 @@ function Dashboard() {
     refreshAccounts()
   }
 
+  function refreshCategories() {
+    setCategoriesLoading(true)
+
+    async function fetchCategories() {
+      const { data, error } = await supabase
+        .from('categories')
+        .select('*')
+        .order('type')
+        .order('name')
+
+      if (error) {
+        console.error('Unable to load categories:', error.message)
+      } else {
+        setCategories((data ?? []) as Category[])
+      }
+
+      setCategoriesLoading(false)
+    }
+
+    fetchCategories()
+  }
+
+  useEffect(() => {
+    refreshCategories()
+  }, [])
+
   return (
     <main>
       <header>
@@ -175,6 +205,41 @@ function Dashboard() {
           </article>
         ))}
       </section>
+
+      <CategoryForm onCategoryAdded={refreshCategories} />
+      <section>
+  <h2>My Categories</h2>
+
+  {categoriesLoading && <p>Loading categories...</p>}
+
+  {!categoriesLoading && categories.length === 0 && (
+    <p>No categories yet. Add your first category above.</p>
+  )}
+
+  {!categoriesLoading && categories.length > 0 && (
+    <>
+      <h3>Income</h3>
+
+      {categories
+        .filter((category) => category.type === 'income')
+        .map((category) => (
+          <article key={category.id}>
+            <h4>{category.name}</h4>
+          </article>
+        ))}
+
+      <h3>Expenses</h3>
+
+      {categories
+        .filter((category) => category.type === 'expense')
+        .map((category) => (
+          <article key={category.id}>
+            <h4>{category.name}</h4>
+          </article>
+        ))}
+    </>
+  )}
+</section>
 
       <section>
         <h2>Recent Transactions</h2>
