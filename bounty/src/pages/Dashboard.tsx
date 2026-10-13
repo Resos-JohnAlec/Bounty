@@ -1,8 +1,58 @@
-import { supabase } from '../lib/supabase'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { supabase } from '../lib/supabase'
+import type { Account } from '../types/account'
+
+import AccountForm from '../components/AccountForm'
+import EditAccountForm from '../components/EditAccountForm'
 
 function Dashboard() {
   const navigate = useNavigate()
+  const [accounts, setAccounts] = useState<Account[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [editingAccountId, setEditingAccountId] = useState<string | null>(null)
+
+  function refreshAccounts() {
+    setLoading(true)
+
+    async function fetchAccounts() {
+      const { data, error } = await supabase
+        .from('account_balances')
+        .select('*')
+        .order('name')
+
+      if (error) {
+        setError(error.message)
+      } else {
+        setError('')
+        setAccounts((data ?? []) as Account[])
+      }
+
+      setLoading(false)
+    }
+
+    fetchAccounts()
+  }
+
+  useEffect(() => {
+    async function fetchAccounts() {
+      const { data, error } = await supabase
+        .from('account_balances')
+        .select('*')
+        .order('name')
+
+      if (error) {
+        setError(error.message)
+      } else {
+        setAccounts((data ?? []) as Account[])
+      }
+
+      setLoading(false)
+    }
+
+    fetchAccounts()
+  }, [])
 
   async function handleSignOut() {
     const { error } = await supabase.auth.signOut()
@@ -13,6 +63,36 @@ function Dashboard() {
     }
 
     navigate('/login', { replace: true })
+  }
+
+  const totalBalance = accounts.reduce(
+    (total, account) => total + Number(account.current_balance),
+    0
+  )
+
+  async function handleDeleteAccount(account: Account) {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${account.name}"?`
+    )
+
+    if (!confirmed) {
+      return
+    }
+
+    const { error } = await supabase
+      .from('accounts')
+      .delete()
+      .eq('id', account.account_id)
+
+    if (error) {
+      window.alert(
+        'Unable to delete this account. It may have existing transactions.'
+      )
+      console.error('Delete account failed:', error.message)
+      return
+    }
+
+    refreshAccounts()
   }
 
   return (
@@ -29,7 +109,12 @@ function Dashboard() {
 
       <section>
         <h2>Total Balance</h2>
-        <p>₱0.00</p>
+        <p>
+          {totalBalance.toLocaleString('en-PH', {
+            style: 'currency',
+            currency: 'PHP',
+          })}
+        </p>
       </section>
 
       <section>
@@ -41,10 +126,54 @@ function Dashboard() {
         <h2>Expenses</h2>
         <p>₱0.00</p>
       </section>
-
+      <AccountForm onAccountAdded={refreshAccounts} />
       <section>
         <h2>My Accounts</h2>
-        <p>Your cash, e-wallet, and bank accounts will appear here.</p>
+
+        {loading && <p>Loading accounts...</p>}
+
+        {error && <p role="alert">Unable to load accounts: {error}</p>}
+
+        {!loading && !error && accounts.length === 0 && (
+          <p>No accounts yet. We'll add account creation next.</p>
+        )}
+
+        {accounts.map((account) => (
+
+          <article key={account.account_id}>
+            <h3>{account.name}</h3>
+            <p>Type: {account.account_type}</p>
+            <p>
+              Balance:{' '}
+              {Number(account.current_balance).toLocaleString('en-PH', {
+                style: 'currency',
+                currency: 'PHP',
+              })}
+            </p>
+
+            {editingAccountId === account.account_id ? (
+              <EditAccountForm
+                account={account}
+                onAccountUpdated={() => {
+                  setEditingAccountId(null)
+                  refreshAccounts()
+                }}
+                onCancel={() => setEditingAccountId(null)}
+              />
+            ) : (
+              <>
+                <button onClick={() => setEditingAccountId(account.account_id)}>
+                  Edit
+                </button>
+
+                <button onClick={() => handleDeleteAccount(account)}>
+                  Delete
+                </button>
+              </>
+            )}
+
+          </article>
+        ))}
       </section>
 
       <section>
