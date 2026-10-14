@@ -1,3 +1,4 @@
+
 * {
   box-sizing: border-box;
 }
@@ -16,12 +17,12 @@ select {
 }
 
 button {
-  cursor: pointer;
+  padding: 10px 16px;
   border: none;
   border-radius: 6px;
-  padding: 10px 16px;
   background: #16a34a;
   color: white;
+  cursor: pointer;
 }
 
 button:hover {
@@ -36,8 +37,8 @@ button:disabled {
 input,
 select {
   width: 100%;
-  padding: 10px;
   margin-top: 6px;
+  padding: 10px;
   border: 1px solid #d1d5db;
   border-radius: 6px;
   background: white;
@@ -50,6 +51,12 @@ label {
   font-weight: 600;
 }
 
+[role="alert"],
+[role="status"] {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
 main {
   max-width: 1100px;
   margin: 0 auto;
@@ -60,6 +67,7 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-bottom: 28px;
 }
 
@@ -102,19 +110,237 @@ form button {
   margin-right: 8px;
 }
 
-[role="alert"],
-[role="status"] {
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.transaction-modal {
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px;
+  border-radius: 12px;
+  background: white;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.modal-header h2 {
+  margin: 0;
+}
+
+.transaction-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.transaction-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
   margin-top: 12px;
-  font-size: 14px;
+}
+
+.transaction-modal button {
+  cursor: pointer;
+}
+
+.transaction-modal button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.transaction-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.transaction-actions button {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.transaction-actions button:first-child {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.transaction-actions button:last-child {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.transaction-actions button:hover {
+  filter: brightness(0.96);
+}
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 24px;
+  width: 240px;
+  padding: 24px 16px;
+  border-right: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.sidebar-logo {
+  margin: 0;
+  padding: 0 12px;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar-link {
+  display: block;
+  padding: 12px;
+  border-radius: 8px;
+  color: #334155;
+  text-decoration: none;
+}
+
+.sidebar-link:hover {
+  background: #e2e8f0;
+}
+
+.sidebar-link.active {
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.sidebar-signout {
+  margin-top: auto;
+  padding: 12px;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 32px;
+}
+
+.dashboard-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.dashboard-heading h1 {
+  margin-bottom: 8px;
+}
+
+.dashboard-heading p {
+  margin-top: 0;
+  color: #64748b;
+}
+
+.balance-card,
+.recent-transactions,
+.dashboard-section {
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: white;
+}
+
+.balance-card h2,
+.recent-transactions h2,
+.dashboard-section h2 {
+  margin-top: 0;
+}
+
+.balance-card h2 {
+  font-size: 18px;
+}
+
+.total-balance {
+  margin: 16px 0;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.dashboard-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.dashboard-item {
+  min-width: 140px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.dashboard-item h3 {
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+
+.dashboard-item p {
+  margin-bottom: 0;
+}
+
+.dashboard-section h3 {
+  margin-top: 20px;
+}
+
+@media (max-width: 640px) {
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 16px;
+    border-right: none;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .main-content {
+    padding: 20px 16px;
+  }
 }
 
 @media (max-width: 600px) {
   main {
     padding: 16px;
-  }
-
-  header {
-    gap: 12px;
   }
 
   header h1 {
@@ -124,5 +350,11 @@ form button {
   main > section,
   article {
     padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .transaction-actions {
+    flex-direction: column;
   }
 }
