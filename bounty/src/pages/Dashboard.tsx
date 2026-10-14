@@ -1,21 +1,27 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { supabase } from '../lib/supabase'
+
 import type { Account } from '../types/account'
+import type { Category } from '../types/category'
 
 import AccountForm from '../components/AccountForm'
 import EditAccountForm from '../components/EditAccountForm'
 import CategoryForm from '../components/CategoryForm'
-import type { Category } from '../types/category'
+import EditCategoryForm from '../components/EditCategoryForm'
+
 
 function Dashboard() {
   const navigate = useNavigate()
   const [accounts, setAccounts] = useState<Account[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [editingAccountId, setEditingAccountId] = useState<string | null>(null)
+
   const [categories, setCategories] = useState<Category[]>([])
   const [categoriesLoading, setCategoriesLoading] = useState(true)
+
+  const [editingAccountId, setEditingAccountId] = useState<string | null>(null)
+  const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null)
 
   function refreshAccounts() {
     setLoading(true)
@@ -32,7 +38,7 @@ function Dashboard() {
         setError('')
         setAccounts((data ?? []) as Account[])
       }
-
+      
       setLoading(false)
     }
 
@@ -125,6 +131,31 @@ function Dashboard() {
     refreshCategories()
   }, [])
 
+  async function handleDeleteCategory(category: Category) {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${category.name}"?`
+    )
+
+    if (!confirmed) {
+      return
+    }
+
+    const { error } = await supabase
+      .from('categories')
+      .delete()
+      .eq('id', category.id)
+
+    if (error) {
+      window.alert(
+        'Unable to delete this category. It may already be used by transactions.'
+      )
+      console.error('Delete category failed:', error.message)
+      return
+    }
+
+    refreshCategories()
+  }
+
   return (
     <main>
       <header>
@@ -156,7 +187,9 @@ function Dashboard() {
         <h2>Expenses</h2>
         <p>₱0.00</p>
       </section>
+
       <AccountForm onAccountAdded={refreshAccounts} />
+
       <section>
         <h2>My Accounts</h2>
 
@@ -201,45 +234,93 @@ function Dashboard() {
                 </button>
               </>
             )}
-
           </article>
         ))}
       </section>
 
       <CategoryForm onCategoryAdded={refreshCategories} />
+
       <section>
-  <h2>My Categories</h2>
+        <h2>My Categories</h2>
 
-  {categoriesLoading && <p>Loading categories...</p>}
+        {categoriesLoading && <p>Loading categories...</p>}
 
-  {!categoriesLoading && categories.length === 0 && (
-    <p>No categories yet. Add your first category above.</p>
-  )}
+        {!categoriesLoading && categories.length === 0 && (
+          <p>No categories yet. Add your first category above.</p>
+        )}
 
-  {!categoriesLoading && categories.length > 0 && (
-    <>
-      <h3>Income</h3>
+        {!categoriesLoading && categories.length > 0 && (
+          <>
+            <h3>Income</h3>
+            {categories
+              .filter((category) => category.type === 'income')
+              .map((category) => (
+                <article key={category.id}>
+                  {editingCategoryId === category.id ? (
+                    <EditCategoryForm
+                      category={category}
+                      onCategoryUpdated={() => {
+                        setEditingCategoryId(null)
+                        refreshCategories()
+                      }}
+                      onCancel={() => setEditingCategoryId(null)}
+                    />
+                  ) : (
+                    <>
+                      <h4>{category.name}</h4>
 
-      {categories
-        .filter((category) => category.type === 'income')
-        .map((category) => (
-          <article key={category.id}>
-            <h4>{category.name}</h4>
-          </article>
-        ))}
+                      <button
+                        onClick={() => setEditingCategoryId(category.id)}
+                      >
+                        Edit
+                      </button>
 
-      <h3>Expenses</h3>
+                      <button
+                        onClick={() => handleDeleteCategory(category)}
+                      >
+                        Delete
+                      </button>
+                    </>
+                  )}
+                </article>
+              ))}
 
-      {categories
-        .filter((category) => category.type === 'expense')
-        .map((category) => (
-          <article key={category.id}>
-            <h4>{category.name}</h4>
-          </article>
-        ))}
-    </>
-  )}
-</section>
+            <h3>Expenses</h3>
+            {categories
+              .filter((category) => category.type === 'expense')
+              .map((category) => (
+                <article key={category.id}>
+                  {editingCategoryId === category.id ? (
+                    <EditCategoryForm
+                      category={category}
+                      onCategoryUpdated={() => {
+                        setEditingCategoryId(null)
+                        refreshCategories()
+                      }}
+                      onCancel={() => setEditingCategoryId(null)}
+                    />
+                  ) : (
+                    <>
+                      <h4>{category.name}</h4>
+
+                      <button
+                        onClick={() => setEditingCategoryId(category.id)}
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        onClick={() => handleDeleteCategory(category)}
+                      >
+                        Delete
+                      </button>
+                    </>
+                  )}
+                </article>
+              ))}
+          </>
+        )}
+      </section>
 
       <section>
         <h2>Recent Transactions</h2>
