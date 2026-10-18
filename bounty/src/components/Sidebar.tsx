@@ -32,6 +32,11 @@ function Sidebar() {
         <NavLink to="/categories" className="sidebar-link">
           Categories
         </NavLink>
+
+        <NavLink to="/transactions" className="sidebar-link">
+          Transaction History
+        </NavLink>
+
       </nav>
 
       <button
